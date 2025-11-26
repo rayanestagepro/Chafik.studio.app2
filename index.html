@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Chafik Studio</title>
+<style>
+:root {
+--scale: 2;
+--gap-scale: 1;
+--gap-color: #000000;
+--gradient-height-scale: 1;
+--vw-unit: 1vw;
+--arrow-h-pos: 3%;
+--arrow-v-pos: 3%;
+--arrow-scale: 1;
+--arrow-hitbox-scale: 1.5; 
+}
+html {
+background-color: black;
+height: 100%;
+overscroll-behavior: none;
+}
+body {
+background-color: black;
+margin: 0;
+padding: 0;
+font-family: Arial, sans-serif;
+overflow-y: scroll;
+-ms-overflow-style: none;
+scrollbar-width: none;
+overflow-x: hidden;
+min-height: 100%;
+overscroll-behavior: none;
+}
+body::-webkit-scrollbar {
+display: none;
+}
+#mobile-top-buffer {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: env(safe-area-inset-top);
+    background-color: var(--gap-color);
+    z-index: 1002;
+    pointer-events: none;
+}
+.container {
+width: calc(50 * var(--vw-unit) * var(--scale));
+margin: 0 auto;
+border: 0;
+background-color: white;
+box-sizing: border-box;
+}
+.header {
+text-align: center;
+padding: 0;
+position: sticky;
+top: 0;
+z-index: 10;
+border: calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale)) solid var(--gap-color);
+box-sizing: border-box;
+width: 100%;
+}
+.red-bar {
+background-color: white;
+}
+.green-gap {
+background-color: var(--gap-color);
+height: calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale));
+}
+.red-top {
+height: calc(4 * var(--vw-unit) * var(--scale));
+}
+.red-bottom {
+height: calc(2.5 * var(--vw-unit) * var(--scale));
+}
+.grid {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+background-color: var(--gap-color);
+gap: calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale));
+border-left: calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale)) solid var(--gap-color);
+border-right: calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale)) solid var(--gap-color);
+width: 100%;
+box-sizing: border-box;
+}
+.cell {
+background-color: white;
+aspect-ratio: 2.1 / 1;
+transition: transform 0.2s ease-in-out;
+flex-basis: calc((100% - 2 * calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale))) / 3);
+box-sizing: border-box;
+}
+.cell:hover {
+transform: scale(1.025);
+}
+.bottom-gradient {
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+height: calc((50 * var(--vw-unit) - 2 * var(--vw-unit)) / 3 / 2.1 / 2);
+background: linear-gradient(to top, black, transparent);
+pointer-events: none;
+display: block;
+}
+#dev-mode {
+position: fixed;
+top: 0;
+right: -30vw;
+width: 30vw;
+height: 100vh;
+background: black;
+color: white;
+border-left: 1px solid gray;
+transition: right 0.3s;
+overflow: auto;
+padding: 1em;
+box-sizing: border-box;
+z-index: 1100;
+visibility: hidden;
+}
+#dev-mode button {
+    background-color: black;
+    color: white;
+    border: 1px solid white;
+    padding: 0.5em 0.75em;
+    cursor: pointer;
+    margin: 2px;
+    vertical-align: middle;
+}
+#dev-mode button:hover {
+    background-color: #333;
+}
+.dev-section {
+margin-bottom: 1em;
+}
+.preview {
+aspect-ratio: 2.1 / 1;
+background-color: white;
+object-fit: cover;
+}
+.arrow-placeholder {
+position: absolute;
+top: var(--arrow-v-pos);
+left: var(--arrow-h-pos);
+width: calc(2em * var(--arrow-scale) * var(--arrow-hitbox-scale));
+height: calc(2em * var(--arrow-scale) * var(--arrow-hitbox-scale));
+background: transparent;
+border-radius: 50%;
+z-index: 1001;
+cursor: pointer;
+font-size: 1rem;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+.arrow-visual-shape {
+    width: calc(2em * var(--arrow-scale));
+    height: calc(2em * var(--arrow-scale));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+}
+.arrow-visual-shape::before {
+    content: '';
+    width: calc(1em * var(--arrow-scale));
+    height: calc(1em * var(--arrow-scale));
+    border-color: white;
+    border-style: solid;
+    border-width: 0 0 calc(0.2em * var(--arrow-scale)) calc(0.2em * var(--arrow-scale));
+    transform: rotate(45deg);
+}
+.arrow-placeholder.arrow-is-dark .arrow-visual-shape::before {
+    border-color: black;
+}
+@media (max-width: 1024px) {
+:root {
+  --gap-scale: 1.16;
+}
+.container {
+width: 100%;
+}
+.cell {
+flex-basis: calc((100% - 2 * calc(0.5 * var(--vw-unit) * var(--scale) * var(--gap-scale))) / 3);
+}
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  :root {
+    --gap-scale: 3;
+    --arrow-scale: 0.65;
+    --arrow-v-pos: 7%;
+    --arrow-h-pos: 4%;
+  }
+  .container {
+    width: 100%;
+    padding-top: env(safe-area-inset-top);
+  }
+  .cell {
+    flex-basis: 100%;
+  }
+  .cell:hover {
+    transform: none;
+  }
+  #dev-mode {
+    width: 66.7vw;
+    right: -66.7vw;
+  }
+  .header {
+    top: env(safe-area-inset-top);
+  }
+  #mobile-top-buffer {
+    display: block;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  :root {
+    --gap-scale: 1.16;
+    --arrow-scale: 0.65;
+    --arrow-v-pos: 7%;
+    --arrow-h-pos: 4%;
+  }
+  .container {
+    width: 100%;
+  }
+  .cell:hover {
+    transform: none;
+  }
+  #dev-mode {
+    width: 50vw;
+    right: -50vw;
+  }
+  body {
+    box-sizing: border-box;
+    border-left: env(safe-area-inset-left) solid var(--gap-color);
+    border-right: env(safe-area-inset-right) solid var(--gap-color);
+  }
+  .header {
+    position: relative;
+    top: 0;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait), (max-height: 600px) and (orientation: landscape) {
+  #dev-mode {
+    overflow-x: hidden;
+  }
+  #dev-mode details summary, #dev-mode details div {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  #dev-mode input, #dev-mode button, #dev-mode select {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #dev-mode .dev-section > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #dev-mode .dev-section > div input[type="range"] {
+    flex-grow: 1;
+    min-width: 100px;
+  }
+  #dev-mode .dev-section > div input[type="number"] {
+    width: 70px;
+  }
+}
+
+/* Clean up styles for player */
+#dev-mode { display: none !important; }
+</style>
+</head>
+<body>
+<div id="mobile-top-buffer"></div>
+<div class="container">
+<div class="header">
+<div class="red-bar red-top"></div>
+<div class="green-gap"></div>
+<div class="red-bar red-bottom"></div>
+</div>
+<div class="grid"></div>
+</div>
+<div class="bottom-gradient"></div>
+<script>
+        const config = {"--scale":"2","--gap-scale":"1","--gap-color":"#000000","--gradient-height-scale":"1","--arrow-h-pos":"3%","--arrow-v-pos":"3%","--arrow-scale":"1","--arrow-hitbox-scale":"1.5","topImg":"images/top_bg.jpg","botImg":"images/bot_bg.jpg","icon":"images/app_icon.jpg"};
+        const projects = [{"slides":[{"name":"2.png","url":"images/p0_s0.jpg","arrowLightness":"light"},{"name":"3.png","url":"images/p0_s1.jpg","arrowLightness":"light"},{"name":"4.png","url":"images/p0_s2.jpg","arrowLightness":"light"},{"name":"5.png","url":"images/p0_s3.jpg","arrowLightness":"light"},{"name":"6.png","url":"images/p0_s4.jpg","arrowLightness":"light"},{"name":"7.png","url":"images/p0_s5.jpg","arrowLightness":"light"},{"name":"8.png","url":"images/p0_s6.jpg","arrowLightness":"light"},{"name":"9.png","url":"images/p0_s7.jpg","arrowLightness":"light"},{"name":"10.png","url":"images/p0_s8.jpg","arrowLightness":"light"},{"name":"11.png","url":"images/p0_s9.jpg","arrowLightness":"light"},{"name":"12.png","url":"images/p0_s10.jpg","arrowLightness":"light"},{"name":"13.png","url":"images/p0_s11.jpg","arrowLightness":"light"},{"name":"14.png","url":"images/p0_s12.jpg","arrowLightness":"light"},{"name":"15.png","url":"images/p0_s13.jpg","arrowLightness":"light"},{"name":"16.png","url":"images/p0_s14.jpg","arrowLightness":"light"},{"name":"17.png","url":"images/p0_s15.jpg","arrowLightness":"light"},{"name":"18.png","url":"images/p0_s16.jpg","arrowLightness":"light"},{"name":"19.png","url":"images/p0_s17.jpg","arrowLightness":"light"},{"name":"20.png","url":"images/p0_s18.jpg","arrowLightness":"light"},{"name":"21.png","url":"images/p0_s19.jpg","arrowLightness":"light"},{"name":"22.png","url":"images/p0_s20.jpg","arrowLightness":"light"},{"name":"23.png","url":"images/p0_s21.jpg","arrowLightness":"light"},{"name":"24.png","url":"images/p0_s22.jpg","arrowLightness":"light"},{"name":"25.png","url":"images/p0_s23.jpg","arrowLightness":"light"},{"name":"26.png","url":"images/p0_s24.jpg","arrowLightness":"light"},{"name":"27.png","url":"images/p0_s25.jpg","arrowLightness":"light"},{"name":"28.png","url":"images/p0_s26.jpg","arrowLightness":"light"},{"name":"29.png","url":"images/p0_s27.jpg","arrowLightness":"light"},{"name":"30.png","url":"images/p0_s28.jpg","arrowLightness":"light"},{"name":"31.png","url":"images/p0_s29.jpg","arrowLightness":"light"},{"name":"32.png","url":"images/p0_s30.jpg","arrowLightness":"light"},{"name":"33.png","url":"images/p0_s31.jpg","arrowLightness":"light"},{"name":"34.png","url":"images/p0_s32.jpg","arrowLightness":"light"},{"name":"35.png","url":"images/p0_s33.jpg","arrowLightness":"light"},{"name":"36.png","url":"images/p0_s34.jpg","arrowLightness":"light"},{"name":"37.png","url":"images/p0_s35.jpg","arrowLightness":"light"},{"name":"38.png","url":"images/p0_s36.jpg","arrowLightness":"light"},{"name":"39.png","url":"images/p0_s37.jpg","arrowLightness":"light"},{"name":"40.png","url":"images/p0_s38.jpg","arrowLightness":"light"},{"name":"41.png","url":"images/p0_s39.jpg","arrowLightness":"light"},{"name":"42.png","url":"images/p0_s40.jpg","arrowLightness":"light"},{"name":"43.png","url":"images/p0_s41.jpg","arrowLightness":"light"},{"name":"44.png","url":"images/p0_s42.jpg","arrowLightness":"light"},{"name":"45.png","url":"images/p0_s43.jpg","arrowLightness":"light"},{"name":"46.png","url":"images/p0_s44.jpg","arrowLightness":"light"},{"name":"47.png","url":"images/p0_s45.jpg","arrowLightness":"light"},{"name":"48.png","url":"images/p0_s46.jpg","arrowLightness":"light"},{"name":"49.png","url":"images/p0_s47.jpg","arrowLightness":"light"},{"name":"50.png","url":"images/p0_s48.jpg","arrowLightness":"light"},{"name":"51.png","url":"images/p0_s49.jpg","arrowLightness":"light"},{"name":"52.png","url":"images/p0_s50.jpg","arrowLightness":"light"},{"name":"53.png","url":"images/p0_s51.jpg","arrowLightness":"light"},{"name":"54.png","url":"images/p0_s52.jpg","arrowLightness":"light"},{"name":"55.png","url":"images/p0_s53.jpg","arrowLightness":"light"},{"name":"56.png","url":"images/p0_s54.jpg","arrowLightness":"light"},{"name":"57.png","url":"images/p0_s55.jpg","arrowLightness":"light"},{"name":"58.png","url":"images/p0_s56.jpg","arrowLightness":"light"}],"cover":"images/p0_cover.jpg"},{"slides":[{"name":"60.png","url":"images/p1_s0.jpg","arrowLightness":"light"},{"name":"61.png","url":"images/p1_s1.jpg","arrowLightness":"light"},{"name":"62.png","url":"images/p1_s2.jpg","arrowLightness":"light"},{"name":"63.png","url":"images/p1_s3.jpg","arrowLightness":"light"},{"name":"64.png","url":"images/p1_s4.jpg","arrowLightness":"light"},{"name":"65.png","url":"images/p1_s5.jpg","arrowLightness":"light"},{"name":"66.png","url":"images/p1_s6.jpg","arrowLightness":"light"},{"name":"67.png","url":"images/p1_s7.jpg","arrowLightness":"light"},{"name":"68.png","url":"images/p1_s8.jpg","arrowLightness":"light"},{"name":"69.png","url":"images/p1_s9.jpg","arrowLightness":"light"},{"name":"70.png","url":"images/p1_s10.jpg","arrowLightness":"light"},{"name":"71.png","url":"images/p1_s11.jpg","arrowLightness":"light"},{"name":"72.png","url":"images/p1_s12.jpg","arrowLightness":"light"},{"name":"73.png","url":"images/p1_s13.jpg","arrowLightness":"light"},{"name":"74.png","url":"images/p1_s14.jpg","arrowLightness":"light"},{"name":"75.png","url":"images/p1_s15.jpg","arrowLightness":"light"},{"name":"76.png","url":"images/p1_s16.jpg","arrowLightness":"light"},{"name":"77.png","url":"images/p1_s17.jpg","arrowLightness":"light"},{"name":"78.png","url":"images/p1_s18.jpg","arrowLightness":"light"},{"name":"79.png","url":"images/p1_s19.jpg","arrowLightness":"light"},{"name":"80.png","url":"images/p1_s20.jpg","arrowLightness":"light"},{"name":"81.png","url":"images/p1_s21.jpg","arrowLightness":"light"},{"name":"82.png","url":"images/p1_s22.jpg","arrowLightness":"light"},{"name":"83.png","url":"images/p1_s23.jpg","arrowLightness":"light"},{"name":"84.png","url":"images/p1_s24.jpg","arrowLightness":"light"},{"name":"85.png","url":"images/p1_s25.jpg","arrowLightness":"light"},{"name":"86.png","url":"images/p1_s26.jpg","arrowLightness":"light"},{"name":"87.png","url":"images/p1_s27.jpg","arrowLightness":"light"},{"name":"88.png","url":"images/p1_s28.jpg","arrowLightness":"light"},{"name":"89.png","url":"images/p1_s29.jpg","arrowLightness":"light"},{"name":"90.png","url":"images/p1_s30.jpg","arrowLightness":"light"},{"name":"91.png","url":"images/p1_s31.jpg","arrowLightness":"light"},{"name":"92.png","url":"images/p1_s32.jpg","arrowLightness":"light"},{"name":"93.png","url":"images/p1_s33.jpg","arrowLightness":"light"},{"name":"94.png","url":"images/p1_s34.jpg","arrowLightness":"light"},{"name":"95.png","url":"images/p1_s35.jpg","arrowLightness":"light"},{"name":"96.png","url":"images/p1_s36.jpg","arrowLightness":"light"},{"name":"97.png","url":"images/p1_s37.jpg","arrowLightness":"light"},{"name":"98.png","url":"images/p1_s38.jpg","arrowLightness":"light"},{"name":"99.png","url":"images/p1_s39.jpg","arrowLightness":"light"},{"name":"100.png","url":"images/p1_s40.jpg","arrowLightness":"light"},{"name":"101.png","url":"images/p1_s41.jpg","arrowLightness":"light"},{"name":"102.png","url":"images/p1_s42.jpg","arrowLightness":"light"},{"name":"103.png","url":"images/p1_s43.jpg","arrowLightness":"light"},{"name":"104.png","url":"images/p1_s44.jpg","arrowLightness":"light"},{"name":"105.png","url":"images/p1_s45.jpg","arrowLightness":"light"},{"name":"106.png","url":"images/p1_s46.jpg","arrowLightness":"light"},{"name":"107.png","url":"images/p1_s47.jpg","arrowLightness":"light"},{"name":"108.png","url":"images/p1_s48.jpg","arrowLightness":"light"},{"name":"109.png","url":"images/p1_s49.jpg","arrowLightness":"light"},{"name":"110.png","url":"images/p1_s50.jpg","arrowLightness":"light"}],"cover":"images/p1_cover.jpg"},{"slides":[{"name":"112.png","url":"images/p2_s0.jpg","arrowLightness":"light"},{"name":"113.png","url":"images/p2_s1.jpg","arrowLightness":"light"},{"name":"114.png","url":"images/p2_s2.jpg","arrowLightness":"light"},{"name":"115.png","url":"images/p2_s3.jpg","arrowLightness":"light"},{"name":"116.png","url":"images/p2_s4.jpg","arrowLightness":"light"},{"name":"117.png","url":"images/p2_s5.jpg","arrowLightness":"light"},{"name":"118.png","url":"images/p2_s6.jpg","arrowLightness":"light"},{"name":"119.png","url":"images/p2_s7.jpg","arrowLightness":"light"},{"name":"120.png","url":"images/p2_s8.jpg","arrowLightness":"light"}],"cover":"images/p2_cover.jpg"},{"slides":[{"name":"122.png","url":"images/p3_s0.jpg","arrowLightness":"light"},{"name":"123.png","url":"images/p3_s1.jpg","arrowLightness":"light"},{"name":"124.png","url":"images/p3_s2.jpg","arrowLightness":"light"},{"name":"125.png","url":"images/p3_s3.jpg","arrowLightness":"light"},{"name":"126.png","url":"images/p3_s4.jpg","arrowLightness":"light"},{"name":"127.png","url":"images/p3_s5.jpg","arrowLightness":"light"},{"name":"128.png","url":"images/p3_s6.jpg","arrowLightness":"light"}],"cover":"images/p3_cover.jpg"},{"slides":[{"name":"130.png","url":"images/p4_s0.jpg","arrowLightness":"light"},{"name":"131.png","url":"images/p4_s1.jpg","arrowLightness":"light"},{"name":"132.png","url":"images/p4_s2.jpg","arrowLightness":"light"},{"name":"133.png","url":"images/p4_s3.jpg","arrowLightness":"light"},{"name":"134.png","url":"images/p4_s4.jpg","arrowLightness":"light"},{"name":"135.png","url":"images/p4_s5.jpg","arrowLightness":"light"},{"name":"136.png","url":"images/p4_s6.jpg","arrowLightness":"light"},{"name":"137.png","url":"images/p4_s7.jpg","arrowLightness":"light"},{"name":"138.png","url":"images/p4_s8.jpg","arrowLightness":"light"},{"name":"139.png","url":"images/p4_s9.jpg","arrowLightness":"light"},{"name":"140.png","url":"images/p4_s10.jpg","arrowLightness":"light"},{"name":"141.png","url":"images/p4_s11.jpg","arrowLightness":"light"},{"name":"142.png","url":"images/p4_s12.jpg","arrowLightness":"light"},{"name":"143.png","url":"images/p4_s13.jpg","arrowLightness":"light"},{"name":"144.png","url":"images/p4_s14.jpg","arrowLightness":"light"},{"name":"145.png","url":"images/p4_s15.jpg","arrowLightness":"light"},{"name":"146.png","url":"images/p4_s16.jpg","arrowLightness":"light"},{"name":"147.png","url":"images/p4_s17.jpg","arrowLightness":"light"},{"name":"148.png","url":"images/p4_s18.jpg","arrowLightness":"light"},{"name":"149.png","url":"images/p4_s19.jpg","arrowLightness":"light"},{"name":"150.png","url":"images/p4_s20.jpg","arrowLightness":"light"},{"name":"151.png","url":"images/p4_s21.jpg","arrowLightness":"light"},{"name":"152.png","url":"images/p4_s22.jpg","arrowLightness":"light"},{"name":"153.png","url":"images/p4_s23.jpg","arrowLightness":"light"},{"name":"154.png","url":"images/p4_s24.jpg","arrowLightness":"light"},{"name":"155.png","url":"images/p4_s25.jpg","arrowLightness":"light"},{"name":"156.png","url":"images/p4_s26.jpg","arrowLightness":"light"},{"name":"157.png","url":"images/p4_s27.jpg","arrowLightness":"light"}],"cover":"images/p4_cover.jpg"},{"slides":[{"name":"159.png","url":"images/p5_s0.jpg","arrowLightness":"light"},{"name":"160.png","url":"images/p5_s1.jpg","arrowLightness":"light"},{"name":"161.png","url":"images/p5_s2.jpg","arrowLightness":"light"},{"name":"162.png","url":"images/p5_s3.jpg","arrowLightness":"light"},{"name":"163.png","url":"images/p5_s4.jpg","arrowLightness":"light"},{"name":"164.png","url":"images/p5_s5.jpg","arrowLightness":"light"},{"name":"165.png","url":"images/p5_s6.jpg","arrowLightness":"light"},{"name":"166.png","url":"images/p5_s7.jpg","arrowLightness":"light"},{"name":"167.png","url":"images/p5_s8.jpg","arrowLightness":"light"},{"name":"168.png","url":"images/p5_s9.jpg","arrowLightness":"light"},{"name":"169.png","url":"images/p5_s10.jpg","arrowLightness":"light"},{"name":"170.png","url":"images/p5_s11.jpg","arrowLightness":"light"},{"name":"171.png","url":"images/p5_s12.jpg","arrowLightness":"light"},{"name":"172.png","url":"images/p5_s13.jpg","arrowLightness":"light"},{"name":"173.png","url":"images/p5_s14.jpg","arrowLightness":"light"},{"name":"174.png","url":"images/p5_s15.jpg","arrowLightness":"light"},{"name":"175.png","url":"images/p5_s16.jpg","arrowLightness":"light"}],"cover":"images/p5_cover.jpg"},{"slides":[{"name":"177.png","url":"images/p6_s0.jpg","arrowLightness":"light"},{"name":"178.png","url":"images/p6_s1.jpg","arrowLightness":"light"},{"name":"179.png","url":"images/p6_s2.jpg","arrowLightness":"light"},{"name":"180.png","url":"images/p6_s3.jpg","arrowLightness":"light"},{"name":"181.png","url":"images/p6_s4.jpg","arrowLightness":"light"},{"name":"182.png","url":"images/p6_s5.jpg","arrowLightness":"light"},{"name":"183.png","url":"images/p6_s6.jpg","arrowLightness":"light"},{"name":"184.png","url":"images/p6_s7.jpg","arrowLightness":"light"},{"name":"185.png","url":"images/p6_s8.jpg","arrowLightness":"light"},{"name":"186.png","url":"images/p6_s9.jpg","arrowLightness":"light"}],"cover":"images/p6_cover.jpg"},{"slides":[{"name":"188.png","url":"images/p7_s0.jpg","arrowLightness":"light"},{"name":"189.png","url":"images/p7_s1.jpg","arrowLightness":"light"},{"name":"190.png","url":"images/p7_s2.jpg","arrowLightness":"light"},{"name":"191.png","url":"images/p7_s3.jpg","arrowLightness":"light"},{"name":"192.png","url":"images/p7_s4.jpg","arrowLightness":"light"},{"name":"193.png","url":"images/p7_s5.jpg","arrowLightness":"light"}],"cover":"images/p7_cover.jpg"},{"slides":[{"name":"195.png","url":"images/p8_s0.jpg","arrowLightness":"light"},{"name":"196.png","url":"images/p8_s1.jpg","arrowLightness":"light"},{"name":"197.png","url":"images/p8_s2.jpg","arrowLightness":"light"},{"name":"198.png","url":"images/p8_s3.jpg","arrowLightness":"light"}],"cover":"images/p8_cover.jpg"},{"slides":[{"name":"200.png","url":"images/p9_s0.jpg","arrowLightness":"light"},{"name":"201.png","url":"images/p9_s1.jpg","arrowLightness":"light"},{"name":"202.png","url":"images/p9_s2.jpg","arrowLightness":"light"},{"name":"203.png","url":"images/p9_s3.jpg","arrowLightness":"light"},{"name":"204.png","url":"images/p9_s4.jpg","arrowLightness":"light"},{"name":"205.png","url":"images/p9_s5.jpg","arrowLightness":"light"},{"name":"206.png","url":"images/p9_s6.jpg","arrowLightness":"light"},{"name":"207.png","url":"images/p9_s7.jpg","arrowLightness":"light"},{"name":"208.png","url":"images/p9_s8.jpg","arrowLightness":"light"}],"cover":"images/p9_cover.jpg"},{"slides":[{"name":"210.png","url":"images/p10_s0.jpg","arrowLightness":"light"},{"name":"211.png","url":"images/p10_s1.jpg","arrowLightness":"light"},{"name":"212.png","url":"images/p10_s2.jpg","arrowLightness":"light"},{"name":"213.png","url":"images/p10_s3.jpg","arrowLightness":"light"},{"name":"214.png","url":"images/p10_s4.jpg","arrowLightness":"light"},{"name":"215.png","url":"images/p10_s5.jpg","arrowLightness":"light"},{"name":"216.png","url":"images/p10_s6.jpg","arrowLightness":"light"},{"name":"217.png","url":"images/p10_s7.jpg","arrowLightness":"light"},{"name":"218.png","url":"images/p10_s8.jpg","arrowLightness":"light"},{"name":"219.png","url":"images/p10_s9.jpg","arrowLightness":"light"},{"name":"220.png","url":"images/p10_s10.jpg","arrowLightness":"light"},{"name":"221.png","url":"images/p10_s11.jpg","arrowLightness":"light"},{"name":"222.png","url":"images/p10_s12.jpg","arrowLightness":"light"},{"name":"223.png","url":"images/p10_s13.jpg","arrowLightness":"light"},{"name":"224.png","url":"images/p10_s14.jpg","arrowLightness":"light"},{"name":"225.png","url":"images/p10_s15.jpg","arrowLightness":"light"},{"name":"226.png","url":"images/p10_s16.jpg","arrowLightness":"light"},{"name":"227.png","url":"images/p10_s17.jpg","arrowLightness":"light"},{"name":"228.png","url":"images/p10_s18.jpg","arrowLightness":"light"},{"name":"229.png","url":"images/p10_s19.jpg","arrowLightness":"light"},{"name":"230.png","url":"images/p10_s20.jpg","arrowLightness":"light"},{"name":"231.png","url":"images/p10_s21.jpg","arrowLightness":"light"},{"name":"232.png","url":"images/p10_s22.jpg","arrowLightness":"light"},{"name":"233.png","url":"images/p10_s23.jpg","arrowLightness":"light"},{"name":"234.png","url":"images/p10_s24.jpg","arrowLightness":"light"},{"name":"235.png","url":"images/p10_s25.jpg","arrowLightness":"light"},{"name":"236.png","url":"images/p10_s26.jpg","arrowLightness":"light"},{"name":"237.png","url":"images/p10_s27.jpg","arrowLightness":"light"},{"name":"238.png","url":"images/p10_s28.jpg","arrowLightness":"light"},{"name":"239.png","url":"images/p10_s29.jpg","arrowLightness":"light"}],"cover":"images/p10_cover.jpg"},{"slides":[{"name":"241.png","url":"images/p11_s0.jpg","arrowLightness":"light"},{"name":"242.png","url":"images/p11_s1.jpg","arrowLightness":"light"},{"name":"243.png","url":"images/p11_s2.jpg","arrowLightness":"light"},{"name":"244.png","url":"images/p11_s3.jpg","arrowLightness":"light"},{"name":"245.png","url":"images/p11_s4.jpg","arrowLightness":"light"},{"name":"246.png","url":"images/p11_s5.jpg","arrowLightness":"light"},{"name":"247.png","url":"images/p11_s6.jpg","arrowLightness":"light"},{"name":"248.png","url":"images/p11_s7.jpg","arrowLightness":"light"},{"name":"249.png","url":"images/p11_s8.jpg","arrowLightness":"light"},{"name":"250.png","url":"images/p11_s9.jpg","arrowLightness":"light"},{"name":"251.png","url":"images/p11_s10.jpg","arrowLightness":"light"},{"name":"252.png","url":"images/p11_s11.jpg","arrowLightness":"light"},{"name":"253.png","url":"images/p11_s12.jpg","arrowLightness":"light"},{"name":"254.png","url":"images/p11_s13.jpg","arrowLightness":"light"},{"name":"255.png","url":"images/p11_s14.jpg","arrowLightness":"light"},{"name":"256.png","url":"images/p11_s15.jpg","arrowLightness":"light"},{"name":"257.png","url":"images/p11_s16.jpg","arrowLightness":"light"},{"name":"258.png","url":"images/p11_s17.jpg","arrowLightness":"light"},{"name":"259.png","url":"images/p11_s18.jpg","arrowLightness":"light"},{"name":"260.png","url":"images/p11_s19.jpg","arrowLightness":"light"},{"name":"261.png","url":"images/p11_s20.jpg","arrowLightness":"light"},{"name":"262.png","url":"images/p11_s21.jpg","arrowLightness":"light"}],"cover":"images/p11_cover.jpg"},{"slides":[{"name":"264.png","url":"images/p12_s0.jpg","arrowLightness":"light"},{"name":"265.png","url":"images/p12_s1.jpg","arrowLightness":"light"},{"name":"266.png","url":"images/p12_s2.jpg","arrowLightness":"light"},{"name":"267.png","url":"images/p12_s3.jpg","arrowLightness":"light"},{"name":"268.png","url":"images/p12_s4.jpg","arrowLightness":"light"},{"name":"269.png","url":"images/p12_s5.jpg","arrowLightness":"light"},{"name":"270.png","url":"images/p12_s6.jpg","arrowLightness":"light"}],"cover":"images/p12_cover.jpg"},{"slides":[{"name":"272.png","url":"images/p13_s0.jpg","arrowLightness":"light"},{"name":"273.png","url":"images/p13_s1.jpg","arrowLightness":"light"},{"name":"274.png","url":"images/p13_s2.jpg","arrowLightness":"light"},{"name":"275.png","url":"images/p13_s3.jpg","arrowLightness":"light"},{"name":"276.png","url":"images/p13_s4.jpg","arrowLightness":"light"},{"name":"277.png","url":"images/p13_s5.jpg","arrowLightness":"light"},{"name":"278.png","url":"images/p13_s6.jpg","arrowLightness":"light"},{"name":"279.png","url":"images/p13_s7.jpg","arrowLightness":"light"},{"name":"280.png","url":"images/p13_s8.jpg","arrowLightness":"light"},{"name":"281.png","url":"images/p13_s9.jpg","arrowLightness":"light"},{"name":"282.png","url":"images/p13_s10.jpg","arrowLightness":"light"},{"name":"283.png","url":"images/p13_s11.jpg","arrowLightness":"light"},{"name":"284.png","url":"images/p13_s12.jpg","arrowLightness":"light"},{"name":"285.png","url":"images/p13_s13.jpg","arrowLightness":"light"},{"name":"286.png","url":"images/p13_s14.jpg","arrowLightness":"light"},{"name":"287.png","url":"images/p13_s15.jpg","arrowLightness":"light"},{"name":"288.png","url":"images/p13_s16.jpg","arrowLightness":"light"},{"name":"289.png","url":"images/p13_s17.jpg","arrowLightness":"light"},{"name":"290.png","url":"images/p13_s18.jpg","arrowLightness":"light"},{"name":"291.png","url":"images/p13_s19.jpg","arrowLightness":"light"}],"cover":"images/p13_cover.jpg"},{"slides":[{"name":"293.png","url":"images/p14_s0.jpg","arrowLightness":"light"},{"name":"294.png","url":"images/p14_s1.jpg","arrowLightness":"light"},{"name":"295.png","url":"images/p14_s2.jpg","arrowLightness":"light"},{"name":"296.png","url":"images/p14_s3.jpg","arrowLightness":"light"},{"name":"297.png","url":"images/p14_s4.jpg","arrowLightness":"light"},{"name":"298.png","url":"images/p14_s5.jpg","arrowLightness":"light"},{"name":"299.png","url":"images/p14_s6.jpg","arrowLightness":"light"},{"name":"300.png","url":"images/p14_s7.jpg","arrowLightness":"light"},{"name":"301.png","url":"images/p14_s8.jpg","arrowLightness":"light"},{"name":"302.png","url":"images/p14_s9.jpg","arrowLightness":"light"},{"name":"303.png","url":"images/p14_s10.jpg","arrowLightness":"light"},{"name":"304.png","url":"images/p14_s11.jpg","arrowLightness":"light"},{"name":"305.png","url":"images/p14_s12.jpg","arrowLightness":"light"},{"name":"306.png","url":"images/p14_s13.jpg","arrowLightness":"light"},{"name":"307.png","url":"images/p14_s14.jpg","arrowLightness":"light"},{"name":"308.png","url":"images/p14_s15.jpg","arrowLightness":"light"},{"name":"309.png","url":"images/p14_s16.jpg","arrowLightness":"light"},{"name":"310.png","url":"images/p14_s17.jpg","arrowLightness":"light"},{"name":"311.png","url":"images/p14_s18.jpg","arrowLightness":"light"},{"name":"312.png","url":"images/p14_s19.jpg","arrowLightness":"light"},{"name":"313.png","url":"images/p14_s20.jpg","arrowLightness":"light"},{"name":"314.png","url":"images/p14_s21.jpg","arrowLightness":"light"},{"name":"315.png","url":"images/p14_s22.jpg","arrowLightness":"light"},{"name":"316.png","url":"images/p14_s23.jpg","arrowLightness":"light"},{"name":"317.png","url":"images/p14_s24.jpg","arrowLightness":"light"},{"name":"318.png","url":"images/p14_s25.jpg","arrowLightness":"light"},{"name":"319.png","url":"images/p14_s26.jpg","arrowLightness":"light"},{"name":"320.png","url":"images/p14_s27.jpg","arrowLightness":"light"},{"name":"321.png","url":"images/p14_s28.jpg","arrowLightness":"light"}],"cover":"images/p14_cover.jpg"},{"slides":[{"name":"323.png","url":"images/p15_s0.jpg","arrowLightness":"light"}],"cover":"images/p15_cover.jpg"},{"slides":[{"name":"325.png","url":"images/p16_s0.jpg","arrowLightness":"light"}],"cover":"images/p16_cover.jpg"},{"slides":[{"name":"327.png","url":"images/p17_s0.jpg","arrowLightness":"light"},{"name":"328.png","url":"images/p17_s1.jpg","arrowLightness":"light"},{"name":"329.png","url":"images/p17_s2.jpg","arrowLightness":"light"},{"name":"330.png","url":"images/p17_s3.jpg","arrowLightness":"light"},{"name":"331.png","url":"images/p17_s4.jpg","arrowLightness":"light"},{"name":"332.png","url":"images/p17_s5.jpg","arrowLightness":"light"},{"name":"333.png","url":"images/p17_s6.jpg","arrowLightness":"light"},{"name":"334.png","url":"images/p17_s7.jpg","arrowLightness":"light"},{"name":"335.png","url":"images/p17_s8.jpg","arrowLightness":"light"},{"name":"336.png","url":"images/p17_s9.jpg","arrowLightness":"light"},{"name":"337.png","url":"images/p17_s10.jpg","arrowLightness":"light"},{"name":"338.png","url":"images/p17_s11.jpg","arrowLightness":"light"},{"name":"339.png","url":"images/p17_s12.jpg","arrowLightness":"light"},{"name":"340.png","url":"images/p17_s13.jpg","arrowLightness":"light"},{"name":"341.png","url":"images/p17_s14.jpg","arrowLightness":"light"},{"name":"342.png","url":"images/p17_s15.jpg","arrowLightness":"light"}],"cover":"images/p17_cover.jpg"}];
+        
+        // Restore Settings
+        Object.keys(config).forEach(k => {
+            if (k.startsWith('--')) document.documentElement.style.setProperty(k, config[k]);
+        });
+        
+        // Restore Top/Bot
+        if (config.topImg) {
+             const t = document.querySelector('.red-top');
+             const i = new Image(); i.src = config.topImg;
+             i.onload = () => {
+                const a = i.naturalHeight/i.naturalWidth;
+                t.style.setProperty('--img-aspect', a);
+                t.style.height = '0';
+                t.style.paddingBottom = 'calc(var(--img-aspect)*100%)';
+                t.style.backgroundImage = 'url('+config.topImg+')';
+                t.style.backgroundSize = '100% auto';
+             }
+        }
+        if (config.botImg) {
+             const b = document.querySelector('.red-bottom');
+             const i = new Image(); i.src = config.botImg;
+             i.onload = () => {
+                const a = i.naturalHeight/i.naturalWidth;
+                b.style.setProperty('--img-aspect', a);
+                b.style.height = '0';
+                b.style.paddingBottom = 'calc(var(--img-aspect)*100%)';
+                b.style.backgroundImage = 'url('+config.botImg+')';
+                b.style.backgroundSize = '100% auto';
+             }
+        }
+        
+        // App Icon
+        if (config.icon) {
+            let l = document.getElementById('apple-icon-link');
+            if(!l) { l=document.createElement('link'); l.id='apple-icon-link'; l.rel='apple-touch-icon'; document.head.appendChild(l); }
+            l.href = config.icon;
+        }
+
+        // Build Grid
+        const grid = document.querySelector('.grid');
+        grid.innerHTML = ''; // Clear template
+        
+        projects.forEach((p, index) => {
+             const cell = document.createElement('div');
+             cell.className = 'cell';
+             cell.dataset.index = index;
+             if (p.cover) {
+                 cell.style.backgroundImage = 'url('+p.cover+')';
+                 cell.style.backgroundSize = 'cover';
+                 cell.style.backgroundPosition = 'center';
+             }
+             cell.addEventListener('click', function() { openPresentation(index); });
+             grid.appendChild(cell);
+        });
+
+        // Presentation Logic (Embedded)
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        function triggerHaptic() { if (isTouchDevice && navigator.vibrate) navigator.vibrate(5); }
+        
+        function openPresentation(index) {
+          triggerHaptic();
+          const slides = projects[index].slides;
+          if (!slides || slides.length === 0) return;
+
+          const pres = document.createElement('div');
+          Object.assign(pres.style, {
+              position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh',
+              background: 'black', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              zIndex: '1000', opacity: '0', transition: 'opacity 0.3s ease'
+          });
+          
+          let touchStartX=0, touchStartY=0, justSwiped=false;
+          const container = document.createElement('div');
+          Object.assign(container.style, { position: 'relative', width: '100%', height: '100%' });
+
+          slides.forEach((slide, i) => {
+            const img = document.createElement('img');
+            img.src = slide.url;
+            img.loading = 'lazy';
+            Object.assign(img.style, {
+                position: 'absolute', top: '0', left: '0', width: '100%', height: '100%',
+                objectFit: 'contain', opacity: i === 0 ? '1' : '0', transition: 'opacity 0.3s ease'
+            });
+            container.appendChild(img);
+          });
+          pres.appendChild(container);
+
+          const arrowElement = document.createElement('div');
+          arrowElement.className = 'arrow-placeholder';
+          const arrowVisual = document.createElement('div');
+          arrowVisual.className = 'arrow-visual-shape';
+          arrowElement.appendChild(arrowVisual);
+          container.appendChild(arrowElement);
+
+          function updateArrowColor() {
+              const s = slides[current];
+              if (s.arrowLightness === 'dark') arrowElement.classList.add('arrow-is-dark');
+              else arrowElement.classList.remove('arrow-is-dark');
+          }
+
+          if (isTouchDevice) {
+              pres.addEventListener('touchstart', (e) => {
+                  if (e.target === arrowElement) return;
+                  touchStartX = e.changedTouches[0].screenX;
+                  touchStartY = e.changedTouches[0].screenY;
+                  justSwiped = false;
+              }, { passive: true });
+              pres.addEventListener('touchend', (e) => {
+                  if (e.target === arrowElement) return;
+                  if (touchStartX === 0) return;
+                  const dX = e.changedTouches[0].screenX - touchStartX;
+                  const dY = e.changedTouches[0].screenY - touchStartY;
+                  touchStartX = 0;
+                  if (Math.abs(dX) > 50 && Math.abs(dY) < 75) {
+                      triggerHaptic();
+                      showSlide(current + (dX < 0 ? 1 : -1));
+                      justSwiped = true;
+                  }
+              });
+          }
+
+          document.body.appendChild(pres);
+          setTimeout(() => pres.style.opacity = '1', 10);
+          setTimeout(updateArrowColor, 10);
+
+          let current = 0;
+          const showSlide = (newIndex) => {
+            const imgs = container.querySelectorAll('img');
+            imgs[current].style.opacity = '0';
+            current = newIndex;
+            if (current < 0) current = slides.length - 1;
+            if (current >= slides.length) current = 0;
+            imgs[current].style.opacity = '1';
+            updateArrowColor();
+          };
+
+          pres.addEventListener('click', (e) => {
+            if (isTouchDevice && justSwiped) { justSwiped = false; return; }
+            if (e.target === arrowElement) return;
+            triggerHaptic();
+            const rect = pres.getBoundingClientRect();
+            showSlide(current + (e.clientX - rect.left > rect.width / 2 ? 1 : -1));
+          });
+
+          const keyHandler = (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
+          };
+          document.addEventListener('keydown', keyHandler);
+          arrowElement.addEventListener('click', () => {
+            triggerHaptic();
+            document.removeEventListener('keydown', keyHandler);
+            pres.style.opacity = '0';
+            setTimeout(() => pres.remove(), 300);
+          });
+        }
+        
+        // Init Mobile Buffer
+        if (window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches) {
+            document.getElementById('mobile-top-buffer').style.display = 'block';
+        }
+        </script>
+</body>
+</html>
